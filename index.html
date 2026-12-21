@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shri Ram Darshan Yatra — Ayodhya, Varanasi, Vindhyachal &amp; Chitrakoot Pilgrimage Tours</title>
+  <meta name="description" content="Curated luxury and family pilgrimage tours covering Ayodhya Shri Ram Mandir, Varanasi Kashi Vishwanath &amp; Ganga Aarti, Vindhyachal Shakti Peeth, and Chitrakoot Ramghat." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23fdf8f0'/%3E%3Cpath d='M18 4L21.5 11.5L26 11L23 15.5V29H13V15.5L10 11L14.5 11.5L18 4Z' fill='none' stroke='%23b8430e' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 29H28' stroke='%23b8430e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" id="brand-link" aria-label="Shri Ram Darshan Yatra Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 4L21.5 11.5L26 11L23 15.5V29H13V15.5L10 11L14.5 11.5L18 4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M15.5 29V22.5C15.5 21.119 16.619 20 18 20C19.381 20 20.5 21.119 20.5 22.5V29" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8 29H28" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="18" cy="14.5" r="1.4" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Shri Ram Darshan Yatra</span>
+          <span class="brand-sub">TOURS AND TRAVELS</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link" data-route="home">Home</a>
+        <a href="#destinations" class="nav-link" data-route="destinations">Destinations</a>
+        <a href="#packages" class="nav-link" data-route="packages">Packages</a>
+        <a href="#booking" class="nav-link" data-route="booking">Booking</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#booking" class="btn btn-primary btn-sm" id="header-book-btn">Book Now</a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <a href="#home" class="mobile-nav-link" data-route="home">Home</a>
+      <a href="#destinations" class="mobile-nav-link" data-route="destinations">Destinations</a>
+      <a href="#packages" class="mobile-nav-link" data-route="packages">Packages</a>
+      <a href="#booking" class="mobile-nav-link" data-route="booking">Booking</a>
+      <a href="#booking" class="btn btn-primary btn-full mobile-book-btn">Book Your Yatra</a>
+    </div>
+  </header>
+
+  <!-- Main Dynamic App Root -->
+  <main id="app-root" tabindex="-1"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <div class="footer-brand">
+          <span class="brand-mark brand-mark-footer" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 4L21.5 11.5L26 11L23 15.5V29H13V15.5L10 11L14.5 11.5L18 4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M15.5 29V22.5C15.5 21.119 16.619 20 18 20C19.381 20 20.5 21.119 20.5 22.5V29" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8 29H28" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="18" cy="14.5" r="1.4" fill="currentColor"/>
+            </svg>
+          </span>
+          <div>
+            <div class="footer-title">Shri Ram Darshan Yatra</div>
+            <div class="footer-sub">SACRED CIRCUITS • TOURS &amp; TRAVELS</div>
+          </div>
+        </div>
+        <p class="footer-desc">
+          Thoughtfully curated pilgrimage journeys across <strong>Ayodhya</strong>, <strong>Varanasi (Kashi)</strong>, <strong>Vindhyachal</strong>, and <strong>Chitrakoot</strong> — uniting timeless devotion with serene comfort.
+        </p>
+        <div class="footer-links">
+          <a href="#home">Home</a>
+          <a href="#destinations">Destinations</a>
+          <a href="#packages">Packages</a>
+          <a href="#booking">Booking</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-heading">Contact</h3>
+        <ul class="footer-contact-list">
+          <li><a href="tel:+919839288228">+91 9839288228</a></li>
+          <li><a href="mailto:purushottampandey74@gmail.com">purushottampandey74@gmail.com</a></li>
+          <li>1/1212 Jankipuram Sector J, Lucknow 226021</li>
+          <li class="footer-note">Limited VIP darshan slots available for Ram Navami, Navratri &amp; Dev Deepawali dates.</li>
+        </ul>
+        <a href="https://wa.me/919839288228?text=Namaste!%20I%20would%20like%20to%20enquire%20about%20a%20pilgrimage%20tour%20(Ayodhya%2C%20Varanasi%2C%20Vindhyachal%2C%20Chitrakoot)." target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm" id="footer-concierge-btn">WhatsApp Concierge</a>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-heading">Pilgrim Trust</h3>
+        <div class="footer-stat">
+          <span class="footer-stat-value">4.9 / 5</span>
+          <span class="footer-stat-label">average guest satisfaction</span>
+        </div>
+        <div class="footer-stat">
+          <span class="footer-stat-value">1,800+</span>
+          <span class="footer-stat-label">families &amp; NRIs guided</span>
+        </div>
+        <p class="footer-note">Covering 4 sacred dhams across Uttar Pradesh &amp; Madhya Pradesh border with senior-friendly pacing.</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Shri Ram Darshan Yatra. All rights reserved.</span>
+      <span>Ayodhya • Varanasi • Vindhyachal • Chitrakoot</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

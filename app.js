@@ -6,6 +6,19 @@
 const CFG = window.SITE_CONFIG;
 const STORAGE_KEY = 'srdy_demo_booking_requests_v1';
 
+const BOOKING_STATUS = {
+  PENDING_APPROVAL: 'PENDING APPROVAL',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+};
+
+function normalizeBookingStatus(raw) {
+  const s = String(raw || '').trim().toUpperCase();
+  if (s === 'APPROVED' || s === 'CONFIRMED') return BOOKING_STATUS.APPROVED;
+  if (s === 'REJECTED') return BOOKING_STATUS.REJECTED;
+  return BOOKING_STATUS.PENDING_APPROVAL;
+}
+
 // App State
 const state = {
   route: 'home', // home | destinations | packages | package | booking | owner
@@ -141,12 +154,13 @@ function loadRequests() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return [...CFG.demoSampleRequests];
+      return CFG.demoSampleRequests.map((r) => ({ ...r, status: normalizeBookingStatus(r.status) }));
     }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length ? parsed : [...CFG.demoSampleRequests];
+    const list = Array.isArray(parsed) && parsed.length ? parsed : CFG.demoSampleRequests;
+    return list.map((r) => ({ ...r, status: normalizeBookingStatus(r.status) }));
   } catch {
-    return [...CFG.demoSampleRequests];
+    return CFG.demoSampleRequests.map((r) => ({ ...r, status: normalizeBookingStatus(r.status) }));
   }
 }
 
@@ -955,8 +969,8 @@ function renderPackageDetail() {
               <strong>${escapeHtml(pkg.pickupOptions.slice(0, 2).join(', '))}${pkg.pickupOptions.length > 2 ? ' +' : ''}</strong>
             </div>
             <div class="pkg-fact">
-              <span>Booking Status</span>
-              <strong>Owner Approval Required</strong>
+              <span>Initial Booking Status</span>
+              <strong>PENDING APPROVAL</strong>
             </div>
           </div>
 
@@ -1116,7 +1130,12 @@ function renderBooking() {
   let stepHtml = '';
 
   if (b.submittedRequest) {
-    const req = b.submittedRequest;
+    const storedMatch = loadRequests().find((r) => r.ref === b.submittedRequest.ref);
+    const req = storedMatch || { ...b.submittedRequest, status: BOOKING_STATUS.PENDING_APPROVAL };
+    const status = normalizeBookingStatus(req.status);
+    const isApproved = status === BOOKING_STATUS.APPROVED;
+    const isRejected = status === BOOKING_STATUS.REJECTED;
+    const statusClass = isApproved ? 'status-approved' : isRejected ? 'status-rejected' : 'status-pending';
     const confirmWa = buildWhatsAppUrl(
       `Hello ${CFG.business.name}! I have submitted a booking request.\n` +
       `Reference: ${req.ref}\n` +
@@ -1126,37 +1145,53 @@ function renderBooking() {
       `Pickup: ${req.pickupCity}\n` +
       `Name: ${req.fullName}\n` +
       `Mobile: ${req.phone}\n` +
-      `Status: Awaiting Owner Approval\n` +
+      `Status: ${status}\n` +
+      `Payment Collected: None (₹0)\n` +
       (req.isQuote ? 'Price: Request a Quote' : `Estimated Total: ${formatINR(req.estimatedTotal)}`)
     );
     stepHtml = `
       <div class="surface-card confirm-card">
-        <div class="confirm-icon confirm-icon-pending">⏳</div>
-        <span class="kicker">DEMO MODE • NOT YET CONFIRMED</span>
-        <h2 class="section-title" style="font-size:1.95rem;">Booking Request Received — <em>Awaiting Owner Approval</em></h2>
+        <div class="confirm-icon ${isApproved ? '' : isRejected ? 'status-rejected' : 'confirm-icon-pending'}">${isApproved ? '✓' : isRejected ? '✕' : '⏳'}</div>
+        <span class="kicker">DEMO MODE • ${isApproved ? 'OWNER APPROVED' : isRejected ? 'NOT APPROVED' : 'NOT YET CONFIRMED'}</span>
+        <h2 class="section-title" style="font-size:1.95rem;">
+          ${isApproved
+            ? 'Booking Approved &amp; <em>Confirmed by Owner</em>'
+            : isRejected
+            ? 'Booking Request <em>Not Approved</em>'
+            : 'Your booking request has been received and is <em>awaiting approval.</em>'}
+        </h2>
         <div class="ref-code-badge">${escapeHtml(req.ref)}</div>
         <p style="max-width:580px;margin:0 auto 18px;color:var(--text-body);">
-          Thank you, <strong>${escapeHtml(req.fullName)}</strong>. Your enquiry for <strong>${escapeHtml(req.packageName)}</strong> (${escapeHtml(req.tierName)}) has been saved locally in this browser for demonstration.
+          ${isApproved
+            ? `Thank you, <strong>${escapeHtml(req.fullName)}</strong>. The owner has approved your request for <strong>${escapeHtml(req.packageName)}</strong> (${escapeHtml(req.tierName)}) in this browser demo.`
+            : isRejected
+            ? `Hello <strong>${escapeHtml(req.fullName)}</strong>. This request for <strong>${escapeHtml(req.packageName)}</strong> could not be confirmed for the requested details. Please contact us on WhatsApp to discuss alternatives.`
+            : `Thank you, <strong>${escapeHtml(req.fullName)}</strong>. Your booking request has been received and is awaiting approval. Initial status is <strong>PENDING APPROVAL</strong> and no booking is confirmed automatically.`}
         </p>
 
-        <div class="notice-box notice-warn" style="max-width:580px;margin:0 auto 20px;text-align:left;">
-          <strong>Important:</strong> Submitting this form does <strong>not</strong> confirm a booking. No hotel, vehicle, boat, or darshan slot has been reserved, and no payment has been collected. To send this request directly to the owner, click <strong>Send Request via WhatsApp</strong> below.
+        <div class="notice-box ${isApproved ? 'notice-success' : 'notice-warn'}" style="max-width:580px;margin:0 auto 20px;text-align:left;">
+          ${isApproved
+            ? `<strong>Owner Approval Recorded (Demo):</strong> In live production, written confirmation and payment instructions are shared only after owner approval.`
+            : isRejected
+            ? `<strong>No Charges Applied:</strong> No payment was collected and no services were reserved.`
+            : `<strong>Important:</strong> Submitting this form does <strong>not</strong> confirm a booking. No hotel, vehicle, boat, or darshan slot has been reserved, and <strong>no payment has been collected</strong>. Confirmation is issued only after owner approval.`}
         </div>
 
         <div class="surface-card" style="max-width:540px;margin:0 auto 22px;text-align:left;background:var(--bg-ivory-soft);">
-          <div class="summary-row"><span>Reference ID</span><strong>${escapeHtml(req.ref)}</strong></div>
-          <div class="summary-row"><span>Status</span><span class="status-pill status-pending">Awaiting Owner Approval</span></div>
+          <div class="summary-row"><span>Booking Reference</span><strong>${escapeHtml(req.ref)}</strong></div>
+          <div class="summary-row"><span>Current Status</span><span class="status-pill ${statusClass}">${escapeHtml(status)}</span></div>
           <div class="summary-row"><span>Tour Package</span><strong>${escapeHtml(req.packageName)}</strong></div>
           <div class="summary-row"><span>Tier / Service</span><strong>${escapeHtml(req.tierName)}</strong></div>
           <div class="summary-row"><span>Travel Dates</span><strong>${formatDateNice(req.arrivalDate)} → ${formatDateNice(req.departureDate)}</strong></div>
           <div class="summary-row"><span>Travellers</span><strong>${req.travelers}</strong></div>
           <div class="summary-row"><span>Pickup Location</span><strong>${escapeHtml(req.pickupCity)}</strong></div>
+          <div class="summary-row"><span>Payment Collected</span><strong>₹0 (No automatic payment)</strong></div>
           <div class="summary-row"><span>Estimated Total</span><strong>${req.isQuote ? 'Request a Quote' : formatINR(req.estimatedTotal)}</strong></div>
         </div>
 
         <div class="form-actions" style="justify-content:center;">
           <a href="${confirmWa}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${ICONS.whatsapp}<span>Send Request via WhatsApp</span></a>
-          <a href="#owner" class="btn btn-secondary">View in Owner Portal (Demo)</a>
+          <a href="#owner" class="btn btn-secondary">Open Owner Portal (Demo)</a>
           <button type="button" class="btn btn-outline" id="new-booking-btn">New Request</button>
         </div>
       </div>
@@ -1416,9 +1451,9 @@ function renderBooking() {
    ============================================================ */
 function renderOwnerPortal() {
   const all = loadRequests();
-  const pendingCount = all.filter((r) => r.status === 'Pending').length;
-  const approvedCount = all.filter((r) => r.status === 'Approved').length;
-  const rejectedCount = all.filter((r) => r.status === 'Rejected').length;
+  const pendingCount = all.filter((r) => r.status === BOOKING_STATUS.PENDING_APPROVAL).length;
+  const approvedCount = all.filter((r) => r.status === BOOKING_STATUS.APPROVED).length;
+  const rejectedCount = all.filter((r) => r.status === BOOKING_STATUS.REJECTED).length;
 
   const q = state.ownerSearch.trim().toLowerCase();
   const filtered = all.filter((r) => {
@@ -1467,7 +1502,7 @@ function renderOwnerPortal() {
 
         <div class="owner-toolbar surface-card">
           <div class="pill-bar" style="margin:0;">
-            ${['All', 'Pending', 'Approved', 'Rejected']
+            ${['All', BOOKING_STATUS.PENDING_APPROVAL, BOOKING_STATUS.APPROVED, BOOKING_STATUS.REJECTED]
               .map(
                 (st) => `<button type="button" class="filter-pill ${state.ownerFilter === st ? 'active' : ''}" data-owner-filter="${st}">${st}</button>`
               )
@@ -1485,15 +1520,19 @@ function renderOwnerPortal() {
               : filtered
                   .map((r) => {
                     const cleanWa = String(r.whatsapp || r.phone || '').replace(/[^\d]/g, '');
+                    const waStatusLine =
+                      r.status === BOOKING_STATUS.APPROVED
+                        ? `Your booking request (${r.ref}) for ${r.packageName} (${r.tierName}) has been APPROVED and CONFIRMED by ${CFG.business.name}.`
+                        : r.status === BOOKING_STATUS.REJECTED
+                        ? `Regarding your booking request (${r.ref}) for ${r.packageName} (${r.tierName}): we are unable to approve it for the requested dates. Please reply if you would like alternative options.`
+                        : `Your booking request (${r.ref}) for ${r.packageName} (${r.tierName}) has been received and is awaiting approval (Status: PENDING APPROVAL).`;
                     const customerWaUrl = cleanWa
-                      ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(
-                          `Hello ${r.fullName}, thank you for your booking request (${r.ref}) for ${r.packageName} (${r.tierName}) with ${CFG.business.name}. Current status: ${r.status}.`
-                        )}`
+                      ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(`Hello ${r.fullName}, ${waStatusLine}`)}`
                       : null;
                     const pillClass =
-                      r.status === 'Approved'
+                      r.status === BOOKING_STATUS.APPROVED
                         ? 'status-approved'
-                        : r.status === 'Rejected'
+                        : r.status === BOOKING_STATUS.REJECTED
                         ? 'status-rejected'
                         : 'status-pending';
                     return `
@@ -1525,9 +1564,9 @@ function renderOwnerPortal() {
                         ${r.specialNotes ? `<p class="owner-req-notes"><strong>Notes:</strong> ${escapeHtml(r.specialNotes)}</p>` : ''}
 
                         <div class="owner-req-actions">
-                          <button type="button" class="btn btn-primary btn-sm" data-owner-status="Approved" data-ref="${escapeHtml(r.ref)}">Approve</button>
-                          <button type="button" class="btn btn-secondary btn-sm" data-owner-status="Pending" data-ref="${escapeHtml(r.ref)}">Mark Pending</button>
-                          <button type="button" class="btn btn-outline btn-sm" data-owner-status="Rejected" data-ref="${escapeHtml(r.ref)}">Reject</button>
+                          <button type="button" class="btn btn-primary btn-sm" data-owner-status="${BOOKING_STATUS.APPROVED}" data-ref="${escapeHtml(r.ref)}">Approve &amp; Confirm</button>
+                          <button type="button" class="btn btn-secondary btn-sm" data-owner-status="${BOOKING_STATUS.PENDING_APPROVAL}" data-ref="${escapeHtml(r.ref)}">Set Pending Approval</button>
+                          <button type="button" class="btn btn-outline btn-sm" data-owner-status="${BOOKING_STATUS.REJECTED}" data-ref="${escapeHtml(r.ref)}">Reject</button>
                           ${
                             customerWaUrl
                               ? `<a href="${customerWaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">WhatsApp Customer</a>`
@@ -1743,7 +1782,7 @@ function bindViewEvents() {
     const isQuote = unitPrice === null;
     const req = {
       ref: generateRequestRef(),
-      status: 'Pending',
+      status: BOOKING_STATUS.PENDING_APPROVAL,
       createdAt: todayISO(),
       packageId: pkg.id,
       packageName: pkg.name,
@@ -1768,7 +1807,7 @@ function bindViewEvents() {
     b.step = 7;
     render();
     window.scrollTo({ top: 140, behavior: 'smooth' });
-    showToast('Booking request received — awaiting owner approval (Demo).');
+    showToast('Your booking request has been received and is awaiting approval.');
   });
 
   document.getElementById('new-booking-btn')?.addEventListener('click', () => {

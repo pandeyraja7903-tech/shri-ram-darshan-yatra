@@ -637,7 +637,7 @@ window.SITE_CONFIG = {
   demoSampleRequests: [
     {
       ref: 'SRDY-DEMO-1001',
-      status: 'Pending',
+      status: 'PENDING APPROVAL',
       createdAt: '2026-12-20',
       packageId: 'ayodhya-darshan',
       packageName: 'Ayodhya Darshan Tour',
